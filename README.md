@@ -24,6 +24,7 @@
 | `cobot-ur/` | Submódulo Git do módulo Cobot UR ([integração](#próximos-passos---integrar-módulo)) | G3 |
 | `rastreabilidade/` | Submódulo Git do módulo Rastreabilidade ([integração](#próximos-passos---integrar-módulo)) | G4 |
 | `expedicao/` | Submódulo Git do módulo Expedição ([integração](#próximos-passos---integrar-módulo)) | G5 |
+| `agente-local/` | [Agente local](agente-local/README.md) da bancada N2 (Node): lê os CLPs e publica no broker | G1 |
 | `packages/smart40/` | Submódulo Git do pacote [`@ffe-senai/smart40`](#smart40): contrato de eventos, bus e dev-tools | Time DevOps |
 | `.github/` | Workflows de CI/CD e regras do repositório | Time DevOps |
 
