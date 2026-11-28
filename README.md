@@ -63,6 +63,46 @@ Para instalar o app-shell e rodar a aplicação, siga o [README do app-shell](ap
 | `ci/*` | Configuração da integração contínua |
 | `revert/*` | Desfazer alterações anteriores |
 
+## Rodar com o broker e a telemetria simulada
+
+Sobe a cadeia completa na sua máquina, sem a bancada: **agente simulado → broker → App Shell → Dev Tools**. Requisitos: Node 22 e pnpm. Use três terminais.
+
+```bash
+# Uma vez: clone os dois repositórios lado a lado
+git clone --recurse-submodules https://github.com/ffe-senai/estacao-smart.git
+git clone https://github.com/ffe-senai/smart40-broker.git
+```
+
+**Terminal 1 — broker** (porta 8080)
+
+```bash
+cd smart40-broker
+npm install
+npm start
+```
+
+**Terminal 2 — agente local simulado** (faz o papel do mock)
+
+```bash
+cd estacao-smart/agente-local
+npm install
+cp .env.example .env
+npm start
+```
+
+**Terminal 3 — App Shell** (porta 80)
+
+```bash
+cd estacao-smart/app-shell
+pnpm install --frozen-lockfile
+cp .example .env
+pnpm dev
+```
+
+Abra http://localhost, clique em **Dev Tools** e veja a telemetria das quatro estações e do robô chegando a cada 500 ms, com origem `gateway`. No PowerShell, troque `cp` por `Copy-Item`. No Linux, a porta 80 pode exigir `sudo pnpm dev`.
+
+O App Shell é o único que conecta ao broker (`BROKER_URL` no `.env` do app-shell). Os módulos só usam `on` e `emit` do [`@ffe-senai/smart40`](https://github.com/ffe-senai/smart40).
+
 ## Próximos Passos - Integrar Módulo
 
 Cada grupo publica seu módulo como um *remote* de [Module Federation](https://module-federation.io). O App Shell carrega o `remoteEntry.js` do grupo e renderiza o módulo na janela dele, com o CSS isolado.

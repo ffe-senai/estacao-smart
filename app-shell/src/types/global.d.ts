@@ -9,6 +9,8 @@ declare global {
     const g4entry: string;
     const g5entry: string;
     const pocentry: string;
+    /** URL do broker com o token; vazia quando BROKER_URL não está definida. */
+    const brokerUrl: string;
 }
 
 export { }

@@ -1,5 +1,7 @@
 allowBuilds:
   '@swc/core': false
   core-js: false
+  # smart40 0.2.0 instalado do GitHub (compila no prepare) até ser publicado no npm
+  '@ffe-senai/smart40@https://codeload.github.com/ffe-senai/smart40/tar.gz/b0d37a49fc7e16a11fd6117610e454a2ec351d00': true
 minimumReleaseAgeExclude:
   - '@ffe-senai/*'   # our own packages

@@ -25,6 +25,8 @@ const g3entry = getEntry(3);
 const g4entry = getEntry(4);
 const g5entry = getEntry(5);
 const pocentry = process.env.POC_ENTRY;
+// URL do broker com o token (ex.: ws://localhost:8080?token=unidade1-grupo1). Vazia: o App Shell não conecta.
+const brokerUrl = process.env.BROKER_URL ?? "";
 
 export default defineConfig({
   source: {
@@ -34,6 +36,7 @@ export default defineConfig({
       g4entry,
       g5entry,
       pocentry,
+      brokerUrl,
       ModuleRemotes: Remotes
     }
   },

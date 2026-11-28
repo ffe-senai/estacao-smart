@@ -2,3 +2,7 @@ G2_ENTRY=""
 G3_ENTRY=""
 G4_ENTRY=""
 G5_ENTRY=""
+POC_ENTRY=""
+
+# Broker WebSocket com o token do grupo. Vazio: o App Shell não conecta.
+BROKER_URL="ws://localhost:8080?token=unidade1-grupo1"

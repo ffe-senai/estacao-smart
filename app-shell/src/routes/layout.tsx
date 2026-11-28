@@ -3,6 +3,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { Helmet } from "@modern-js/runtime/head";
 import { Outlet } from '@modern-js/runtime/router';
+import { BrokerConnection } from "@/components/broker-connection";
 
 
 export const HydrateFallback = () => {
@@ -30,6 +31,7 @@ export default function RootLayout() {
 
       {/* Replaces the old <body> wrapper in your React tree */}
       <div className="min-h-full flex flex-col">
+        <BrokerConnection />
         <Outlet/>
         <Toaster theme="dark" position="bottom-right" />
       </div>
