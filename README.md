@@ -25,7 +25,7 @@
 | `rastreabilidade/` | Submódulo Git do módulo Rastreabilidade ([integração](#próximos-passos---integrar-módulo)) | G4 |
 | `expedicao/` | Submódulo Git do módulo Expedição ([integração](#próximos-passos---integrar-módulo)) | G5 |
 | `agente-local/` | [Agente local](agente-local/README.md) da bancada N2 (Node): lê os CLPs e publica no broker | G1 |
-| `services/smart40-broker/` | Submódulo Git do [broker WebSocket](https://github.com/ffe-senai/smart40-broker) (Render) | G1 |
+| `packages/smart40-broker/` | Submódulo Git do [broker WebSocket](https://github.com/ffe-senai/smart40-broker) (Render) | G1 |
 | `packages/smart40/` | Submódulo Git do pacote [`@ffe-senai/smart40`](#smart40): contrato de eventos, bus e dev-tools | Time DevOps |
 | `.github/` | Workflows de CI/CD e regras do repositório | Time DevOps |
 
@@ -69,7 +69,7 @@ Para instalar o app-shell e rodar a aplicação, siga o [README do app-shell](ap
 Sobe a cadeia completa na sua máquina, sem a bancada: **agente simulado → broker → App Shell → Dev Tools**. Requisitos: Node 22 e pnpm. Use três terminais.
 
 ```bash
-# Uma vez: clone com os submódulos (o broker vem junto, em services/smart40-broker)
+# Uma vez: clone com os submódulos (o broker vem junto, em packages/smart40-broker)
 git clone --recurse-submodules https://github.com/ffe-senai/estacao-smart.git
 ```
 
@@ -78,7 +78,7 @@ Já clonou antes? Rode `git submodule update --init --recursive` na raiz.
 **Terminal 1 — broker** (porta 8080)
 
 ```bash
-cd estacao-smart/services/smart40-broker
+cd estacao-smart/packages/smart40-broker
 npm install
 npm start
 ```
