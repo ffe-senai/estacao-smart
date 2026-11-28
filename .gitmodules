@@ -4,3 +4,6 @@
 [submodule "packages/smart40"]
 	path = packages/smart40
 	url = https://github.com/ffe-senai/smart40.git
+[submodule "services/smart40-broker"]
+	path = services/smart40-broker
+	url = https://github.com/ffe-senai/smart40-broker.git
