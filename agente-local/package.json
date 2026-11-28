@@ -11,7 +11,7 @@
     "check": "tsc"
   },
   "dependencies": {
-    "@ffe-senai/smart40": "^0.2.0",
+    "@ffe-senai/smart40": "github:ffe-senai/smart40#b0d37a49fc7e16a11fd6117610e454a2ec351d00",
     "dotenv": "^16.4.5",
     "nodes7": "^0.3.18",
     "ws": "^8.18.0"

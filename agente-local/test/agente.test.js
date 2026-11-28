@@ -137,3 +137,15 @@ test("publica as 4 estações + robô e responde comandos pelo broker", async (t
   assert.equal(ack.type, "command.ack");
   assert.equal(ack.data.result, "SIMULATED");
 });
+
+test("CLP simulado: lê só as variáveis da estação e aplica as escritas", async () => {
+  const { CLPSimulado } = await import("../src/clp-simulado.js");
+  const clp = new CLPSimulado("montagem", { statusOk: "x", emergencia: "x", robotX: "x", garraFechada: "x" });
+  assert.equal(await clp.ler(), null);
+  await clp.conectar();
+  const v = await clp.ler();
+  assert.deepEqual(Object.keys(v ?? {}).sort(), ["emergencia", "garraFechada", "robotX", "statusOk"]);
+  assert.equal(await clp.escrever("emergencia", true), true);
+  assert.equal(traduzirStatus(await clp.ler()), "EMERGENCY");
+  assert.equal(await clp.escrever("motorEsteira", true), false); // variável que esta estação não tem
+});

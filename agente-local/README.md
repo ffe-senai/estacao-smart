@@ -2,17 +2,21 @@
 
 Roda no notebook da bancada (`192.168.150.200`). Lê os quatro CLPs Siemens, publica a telemetria no broker no contrato [`@ffe-senai/smart40`](https://github.com/ffe-senai/smart40) (0.2.0) e recebe os comandos dos grupos.
 
+Enquanto a 0.2.0 não está no npm, o `package.json` instala o smart40 direto do commit no GitHub.
+
 ```
 CLPs (.10 .20 .30 .40) → agente local → broker (Render) → App Shell → módulos
 ```
 
 É um processo Node separado: **não** faz parte do App Shell, que roda no navegador e não fala S7 com os CLPs.
 
+Sem bancada, use `SIMULAR=true` (padrão do `.env.example`): o agente troca os CLPs reais por CLPs simulados e faz o papel do mock. Os valores variam sozinhos (pausas, emergência rara, robô se movendo) e os comandos mudam o estado simulado — um `STOP` no estoque deixa a estação `IDLE`.
+
 ## Rodar na bancada
 
 ```bash
 cd agente-local
-cp .env.example .env   # só na primeira vez
+cp .env.example .env   # só na primeira vez; na bancada, SIMULAR=false
 npm install
 npm start
 ```
@@ -42,10 +46,11 @@ Se uma estação não conectar, verifique nesta ordem: cabo e switch, endereço 
 
 | Variável | Padrão | Uso |
 |---|---|---|
+| `SIMULAR` | `true` no exemplo | `true`: CLPs simulados (sem bancada). `false`: CLPs reais |
 | `BROKER_URL` | — | URL do broker, sem o token |
 | `TOKEN_AGENTE` | — | Token do agente (`unidade1-agente`) |
 | `INTERVALO_MS` | `500` | Intervalo de leitura e publicação |
-| `PERMITIR_ESCRITA` | `false` | Escrita real nos CLPs. **Só `true` na Fase 3 do protocolo NR10/NR12, com o instrutor presente** |
+| `PERMITIR_ESCRITA` | `false` | Escrita real nos CLPs. **Só `true` na Fase 3 do protocolo NR10/NR12, com o instrutor presente**. Com `SIMULAR=true` a escrita vai sempre para a simulação |
 
 Os IPs e os endereços das variáveis de cada CLP ficam em [`src/estacoes.js`](src/estacoes.js).
 
@@ -67,7 +72,7 @@ O CLP não fornece alguns campos do contrato, então eles saem com valor fixo at
 
 ## Comandos
 
-O agente responde todo `command.requested` com um `command.ack`.
+O agente responde todo `command.requested` com um `command.ack`. As regras abaixo valem para os CLPs reais; com `SIMULAR=true`, a escrita sempre vai para a simulação.
 
 | Situação | `result` |
 |---|---|

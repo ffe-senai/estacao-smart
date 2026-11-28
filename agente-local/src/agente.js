@@ -18,8 +18,9 @@ const RECONECTAR_CLP_MS = 5000;
  * @param {Record<StationId, CLP>} opcoes.clps
  * @param {number} opcoes.intervaloMs
  * @param {boolean} opcoes.permitirEscrita
+ * @param {boolean} [opcoes.simulado] CLPs simulados (só muda o log)
  */
-export async function iniciarAgente({ brokerUrl, token, clps, intervaloMs, permitirEscrita }) {
+export async function iniciarAgente({ brokerUrl, token, clps, intervaloMs, permitirEscrita, simulado = false }) {
   const unidade = token.split("-")[0];
   /** @type {Partial<Record<StationId, number>>} */
   const ultimaTentativa = {};
@@ -56,7 +57,8 @@ export async function iniciarAgente({ brokerUrl, token, clps, intervaloMs, permi
   };
 
   const intervalo = setInterval(ciclo, intervaloMs);
-  console.log(`[agente] ciclo de ${intervaloMs}ms iniciado (escrita no CLP ${permitirEscrita ? "LIGADA" : "desligada"})`);
+  const escrita = simulado ? "escrita na simulação" : `escrita no CLP ${permitirEscrita ? "LIGADA" : "desligada"}`;
+  console.log(`[agente] ciclo de ${intervaloMs}ms iniciado (${escrita})`);
 
   return {
     ciclo,
