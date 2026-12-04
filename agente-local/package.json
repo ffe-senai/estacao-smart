@@ -1,0 +1,27 @@
+{
+  "name": "smart40-agente-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agente local da bancada N2: lê os CLPs, publica a telemetria no broker no contrato @ffe-senai/smart40 e recebe comandos",
+  "type": "module",
+  "main": "agente.js",
+  "scripts": {
+    "start": "node agente.js",
+    "test": "node --test",
+    "check": "tsc"
+  },
+  "dependencies": {
+    "@ffe-senai/smart40": "github:ffe-senai/smart40#ea2ddb335ae9d43cc0c6f0dad91e44a41614d753",
+    "dotenv": "^16.4.5",
+    "nodes7": "^0.3.18",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/ws": "^8.5.12",
+    "typescript": "~5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -24,6 +24,8 @@
 | `cobot-ur/` | Submódulo Git do módulo Cobot UR ([integração](#próximos-passos---integrar-módulo)) | G3 |
 | `rastreabilidade/` | Submódulo Git do módulo Rastreabilidade ([integração](#próximos-passos---integrar-módulo)) | G4 |
 | `expedicao/` | Submódulo Git do módulo Expedição ([integração](#próximos-passos---integrar-módulo)) | G5 |
+| `agente-local/` | [Agente local](agente-local/README.md) da bancada N2 (Node): lê os CLPs e publica no broker | G1 |
+| `packages/smart40-broker/` | Submódulo Git do [broker WebSocket](https://github.com/ffe-senai/smart40-broker) (Render) | G1 |
 | `packages/smart40/` | Submódulo Git do pacote [`@ffe-senai/smart40`](#smart40): contrato de eventos, bus e dev-tools | Time DevOps |
 | `.github/` | Workflows de CI/CD e regras do repositório | Time DevOps |
 
@@ -61,6 +63,116 @@ Para instalar o app-shell e rodar a aplicação, siga o [README do app-shell](ap
 | `build/*` | Alterações no processo de compilação |
 | `ci/*` | Configuração da integração contínua |
 | `revert/*` | Desfazer alterações anteriores |
+
+## Rodar com o broker e a telemetria simulada
+
+Sobe a cadeia completa na sua máquina, sem a bancada: **agente simulado → broker → App Shell → Dev Tools**. Requisitos: Node 22 e pnpm. Use três terminais.
+
+```bash
+# Uma vez: clone com os submódulos (o broker vem junto, em packages/smart40-broker)
+git clone --recurse-submodules https://github.com/ffe-senai/estacao-smart.git
+```
+
+Já clonou antes? Rode `git submodule update --init --recursive` na raiz.
+
+**Terminal 1 — broker** (porta 8080)
+
+```bash
+cd estacao-smart/packages/smart40-broker
+npm install
+npm start
+```
+
+**Terminal 2 — agente local simulado** (faz o papel do mock)
+
+```bash
+cd estacao-smart/agente-local
+npm install
+cp .env.example .env
+npm start
+```
+
+**Terminal 3 — App Shell** (porta 80)
+
+```bash
+cd estacao-smart/app-shell
+pnpm install --frozen-lockfile
+cp .example .env
+pnpm dev
+```
+
+Abra http://localhost, clique em **Dev Tools** e veja a telemetria das quatro estações e do robô chegando a cada 500 ms, com origem `gateway`. No PowerShell, troque `cp` por `Copy-Item`. No Linux, a porta 80 pode exigir `sudo pnpm dev`.
+
+O App Shell é o único que conecta ao broker (`BROKER_URL` no `.env` do app-shell). Os módulos só usam `on` e `emit` do [`@ffe-senai/smart40`](https://github.com/ffe-senai/smart40).
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    subgraph bancada["Bancada (notebook 192.168.150.200)"]
+        clp["4 CLPs Siemens<br/>estoque · processo · montagem · expedição"]
+        agente["agente-local<br/>(SIMULAR=true: CLPs simulados)"]
+        clp <-- "S7 (porta 102)" --> agente
+    end
+
+    broker["smart40-broker<br/>WebSocket · token por conexão<br/>(Render)"]
+    agente <-- "eventos do contrato<br/>?token=unidade1-agente" --> broker
+
+    subgraph navegador["Navegador (Vercel)"]
+        subgraph shell["App Shell"]
+            cliente["connectBroker<br/>validação · Safe State · reconexão"]
+            ui["Cabeçalho: conexão, Safe State, som, operador<br/>Toasts: notificações e alarmes"]
+        end
+        bus(("bus smart40<br/>window CustomEvent"))
+        g2["G2 IHM"]
+        g3["G3 Cobot"]
+        g4["G4 Rastreabilidade"]
+        g5["G5 Expedição"]
+        dev["Dev Tools"]
+        cliente <--> bus
+        ui --- bus
+        bus <--> g2 & g3 & g4 & g5 & dev
+    end
+
+    broker <-- "?token=unidade1-grupo1" --> cliente
+```
+
+| Peça | Onde roda | Papel |
+|---|---|---|
+| `agente-local` | Notebook da bancada | Lê os CLPs a cada 500 ms e publica `machine.telemetry` (uma por estação) e `robot.telemetry`. Recebe `command.requested` e responde `command.ack`; só escreve no CLP com `simulation: false` e `PERMITIR_ESCRITA=true` |
+| [`smart40-broker`](packages/smart40-broker) | Render | Repassa a telemetria do agente aos grupos e os comandos dos grupos ao agente. Autentica cada conexão por token |
+| App Shell | Navegador (Vercel) | Abre a **única** conexão com o broker, valida os eventos, calcula o Safe State e entrega tudo no bus. Carrega os módulos via Module Federation; um módulo que falha mostra o erro na própria janela, sem derrubar o shell |
+| Módulos G2–G5 | Navegador (remotes) | Só usam `on`, `emit`, `getSafeState`/`useSafeState` e `notify` do [`@ffe-senai/smart40`](https://github.com/ffe-senai/smart40) |
+
+### Safe State
+
+Enquanto o App Shell não tem certeza do estado da planta, ele recusa comandos (`command.ack` `REJECTED` com o motivo) e mostra o selo **Safe State** no cabeçalho, com os motivos no tooltip:
+
+- sem conexão com o broker, reconectando, ou token recusado (`4001`/`4002`);
+- telemetria congelada: toast fixo **Dados congelados** enquanto durar;
+- estação em `EMERGENCY`, `SAFETY_FAULT`, `ALARM`, `UNKNOWN` ou `OFFLINE`, com emergência ativa ou intertravamento aberto, ou robô em `FAULT`: toast de alarme por estação, com som.
+
+Com conexão, `STOP`, `EMERGENCY_STOP`, `RESET` e `ROBOT_PAUSE` continuam passando, porque são eles que levam a planta a um estado seguro. O Safe State só sai depois de reconectar, receber telemetria válida e ficar 1 s sem condição insegura. Detalhes no [README do smart40](https://github.com/ffe-senai/smart40#safe-state).
+
+Para testar: no Dev Tools, dispare `command.requested` com `"action": "EMERGENCY_STOP"` e `"simulation": false`. As quatro estações entram em emergência, um `START` volta `REJECTED`, e um `RESET` em cada estação (`"station": "estoque"` etc.) libera.
+
+### Variáveis do App Shell
+
+| Variável | Uso |
+|---|---|
+| `G2_ENTRY` … `G5_ENTRY`, `POC_ENTRY` | URL do `remoteEntry` de cada módulo |
+| `BROKER_URL` | `wss://smart40-broker.onrender.com?token=unidade1-grupo1` (broker no Render, um só para dev e produção). Vazia: sem broker; o shell responde os comandos simulados sozinho |
+| `SHELL_PIN_SHA256` | Hash SHA-256 do PIN do login. Vazia: sem login |
+
+### Tema e ui-kit
+
+O cabeçalho troca entre tema escuro (padrão) e claro; a escolha fica salva no navegador. O tema são as variáveis `--smart-*` de [`theme.css`](app-shell/src/routes/theme.css) (`:root[data-theme="light"]` para o claro), e elas atravessam o Shadow DOM dos módulos.
+
+Componentes industriais prontos (LED, botões, mostrador, chave seletora, tabela) estão no ui-kit do [`@ffe-senai/smart40`](https://github.com/ffe-senai/smart40#ui-kit): em React (`@ffe-senai/smart40/ui-kit`) ou como Web Components (`@ffe-senai/smart40/ui-kit/elements`). O indicador de conexão do cabeçalho já usa o LED do kit.
+
+Para o agente usar o broker do Render, no `.env` do `agente-local`: `BROKER_URL=wss://smart40-broker.onrender.com` (sem o token) e `TOKEN_AGENTE=unidade1-agente`. O plano gratuito do Render dorme depois de 15 min sem conexão: o agente ligado mantém o broker acordado.
+
+Em produção, defina as três na Vercel (**Settings → Environment Variables**), nunca no repositório. O login por PIN só identifica o operador e evita uso casual: o hash vai no bundle. Para fechar o acesso de verdade, use a proteção de deploy da Vercel.
 
 ## Próximos Passos - Integrar Módulo
 
