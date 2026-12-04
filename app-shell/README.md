@@ -26,6 +26,8 @@ pnpm dev
 
 Para carregar os módulos localmente, copie o `.example` para `.env` e preencha as variáveis `G*_ENTRY` com a URL do `remoteEntry.js` de cada grupo.
 
+`BROKER_URL` é o endereço do broker com o token do grupo (`wss://smart40-broker.onrender.com?token=unidade1-grupo1`); vazia, o App Shell não conecta. `SHELL_PIN_SHA256` liga o login: é o hash do PIN (`printf '%s' 1234 | sha256sum`); vazia, sem login. No deploy, as duas vêm das variáveis do GitHub.
+
 ## Validando seu código
 
 Rode antes de enviar. São as mesmas verificações que o GitHub faz no PR:
