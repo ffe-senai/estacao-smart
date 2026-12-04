@@ -7,3 +7,6 @@
 [submodule "packages/smart40-broker"]
 	path = packages/smart40-broker
 	url = https://github.com/ffe-senai/smart40-broker.git
+[submodule "rastreabilidade"]
+	path = rastreabilidade
+	url = https://github.com/ffe-senai/repo-g4.git
