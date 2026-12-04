@@ -24,7 +24,7 @@ pnpm dev
   Teste em:<br>
   http://localhost
 
-Para carregar os módulos localmente, copie o `.example` para `.env` e preencha as variáveis `G*_ENTRY` com a URL do `remoteEntry.js` de cada grupo. Para conectar ao broker, preencha `BROKER_URL`.
+Para carregar os módulos localmente, copie o `.example` para `.env` e preencha as variáveis `G*_ENTRY` com a URL do `remoteEntry.js` de cada grupo.
 
 ## Validando seu código
 
