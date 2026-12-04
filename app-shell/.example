@@ -5,6 +5,7 @@ G5_ENTRY=""
 POC_ENTRY=""
 
 # Broker WebSocket com o token do grupo. Vazio: o App Shell não conecta.
+# Render: wss://smart40-broker.onrender.com?token=unidade1-grupo1
 BROKER_URL="ws://localhost:8080?token=unidade1-grupo1"
 
 # Login do App Shell: hash SHA-256 (hex) do PIN da turma. Vazio: sem login.
