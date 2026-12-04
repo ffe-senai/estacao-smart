@@ -161,3 +161,18 @@
     @apply font-sans;
   }
 }
+/* Toast de alarme (notify level "alarm"): borda vermelha pulsando. */
+.smart-toast-alarm {
+  border-color: var(--smart-status-danger) !important;
+  animation: smart-alarm-pulse 1s ease-in-out infinite;
+}
+@keyframes smart-alarm-pulse {
+  50% {
+    box-shadow: 0 0 0 2px var(--smart-status-danger-glow), 0 0 18px var(--smart-status-danger-glow);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .smart-toast-alarm {
+    animation: none;
+  }
+}
