@@ -24,7 +24,9 @@ pnpm dev
   Teste em:<br>
   http://localhost
 
-Antes do `pnpm dev`, copie o `.example` para `.env`. Para carregar os módulos localmente, preencha as variáveis `G*_ENTRY` com a URL do `remoteEntry.js` de cada grupo. `BROKER_URL` é o broker WebSocket com o token do grupo; vazio, o App Shell não conecta. Para subir o broker e a telemetria simulada, veja [Rodar com o broker](../README.md#rodar-com-o-broker-e-a-telemetria-simulada).
+Para carregar os módulos localmente, copie o `.example` para `.env` e preencha as variáveis `G*_ENTRY` com a URL do `remoteEntry.js` de cada grupo.
+
+`BROKER_URL` é o endereço do broker com o token do grupo (`wss://smart40-broker.onrender.com?token=unidade1-grupo1`); vazia, o App Shell não conecta. `SHELL_PIN_SHA256` liga o login: é o hash do PIN (`printf '%s' 1234 | sha256sum`); vazia, sem login. No deploy, as duas vêm das variáveis do GitHub.
 
 ## Validando seu código
 
