@@ -164,6 +164,12 @@ Para testar: no Dev Tools, dispare `command.requested` com `"action": "EMERGENCY
 | `BROKER_URL` | `wss://…?token=unidade1-grupo1`. Vazia: sem broker; o shell responde os comandos simulados sozinho |
 | `SHELL_PIN_SHA256` | Hash SHA-256 do PIN do login. Vazia: sem login |
 
+### Tema e ui-kit
+
+O cabeçalho troca entre tema escuro (padrão) e claro; a escolha fica salva no navegador. O tema são as variáveis `--smart-*` de [`theme.css`](app-shell/src/routes/theme.css) (`:root[data-theme="light"]` para o claro), e elas atravessam o Shadow DOM dos módulos.
+
+Componentes industriais prontos (LED, botões, mostrador, chave seletora, tabela) estão no ui-kit do [`@ffe-senai/smart40`](https://github.com/ffe-senai/smart40#ui-kit): em React (`@ffe-senai/smart40/ui-kit`) ou como Web Components (`@ffe-senai/smart40/ui-kit/elements`). O indicador de conexão do cabeçalho já usa o LED do kit.
+
 Em produção, defina as três na Vercel (**Settings → Environment Variables**), nunca no repositório. O login por PIN só identifica o operador e evita uso casual: o hash vai no bundle. Para fechar o acesso de verdade, use a proteção de deploy da Vercel.
 
 ## Próximos Passos - Integrar Módulo

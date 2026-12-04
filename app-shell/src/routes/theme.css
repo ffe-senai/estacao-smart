@@ -68,6 +68,31 @@
   --smart-transition-normal: 0.25s ease-in-out;
 }
 
+/* Tema claro: o App Shell troca com data-theme="light" no <html>. Os módulos e o ui-kit
+   leem as mesmas variáveis, então mudam junto. */
+:root[data-theme="light"] {
+  --smart-bg-app: #f1f5f9;
+  --smart-bg-surface: #ffffff;
+  --smart-bg-surface-hover: #e2e8f0;
+  --smart-bg-input: #e2e8f0;
+  --smart-accent-primary: #0369a1;
+  --smart-accent-primary-hover: #075985;
+  --smart-status-ok: #16a34a;
+  --smart-status-ok-glow: rgba(22, 163, 74, 0.25);
+  --smart-status-warning: #d97706;
+  --smart-status-warning-glow: rgba(217, 119, 6, 0.25);
+  --smart-status-danger: #dc2626;
+  --smart-status-danger-glow: rgba(220, 38, 38, 0.3);
+  --smart-status-off: #94a3b8;
+  --smart-text-primary: #0f172a;
+  --smart-text-secondary: #475569;
+  --smart-text-muted: #64748b;
+  --smart-text-digital: #0369a1;
+  --smart-border-color: #cbd5e1;
+  --smart-border-focus: #0284c7;
+  --smart-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
 /* --------------------------------------------------------------------------
    2. ESTILOS BASE REUTILIZÁVEIS PARA OS COMPONENTES INDUSTRIAIS
    -------------------------------------------------------------------------- */

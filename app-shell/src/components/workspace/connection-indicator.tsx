@@ -4,38 +4,40 @@ import { useEffect, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useBrokerStatus, type BrokerStatus } from "@/components/broker-connection";
 import { cn } from "@/lib/utils";
+import { StatusLed, type LedStatus } from "@ffe-senai/smart40/ui-kit";
 
-type Look = { label: string; light: string; text: string; help: string };
+type Look = { label: string; led: LedStatus; blink?: boolean; text: string; help: string };
 
 /** Cores de sinalização do tema (IEC 60073): verde normal, âmbar atenção, vermelho falha, cinza inativo. */
 const LOOK: Record<BrokerStatus["state"], Look> = {
     CONNECTED: {
         label: "Conectado",
-        light: "bg-smart-status-ok shadow-[0_0_8px_var(--smart-status-ok-glow)]",
+        led: "ok",
         text: "text-smart-text-secondary",
         help: "Broker conectado e telemetria chegando.",
     },
     CONNECTING: {
         label: "Conectando",
-        light: "bg-smart-status-warning animate-pulse",
+        led: "warning",
+        blink: true,
         text: "text-smart-status-warning",
         help: "Tentando conectar ao broker.",
     },
     STALE: {
         label: "Dados congelados",
-        light: "bg-smart-status-warning shadow-[0_0_8px_var(--smart-status-warning-glow)]",
+        led: "warning",
         text: "text-smart-status-warning",
         help: "Conectado ao broker, mas sem telemetria há mais de 3 s. Os valores na tela estão desatualizados.",
     },
     DISCONNECTED: {
         label: "Desconectado",
-        light: "bg-smart-status-danger shadow-[0_0_8px_var(--smart-status-danger-glow)]",
+        led: "danger",
         text: "text-smart-status-danger",
         help: "Sem conexão com o broker. Reconectando automaticamente.",
     },
     OFF: {
         label: "Sem broker",
-        light: "bg-smart-status-off",
+        led: "off",
         text: "text-smart-text-muted",
         help: "BROKER_URL não definida: o App Shell não conecta ao broker.",
     },
@@ -72,7 +74,9 @@ export function ConnectionIndicator() {
                     />
                 }
             >
-                <span aria-hidden className={cn("inline-block size-2.5 shrink-0 rounded-full", look.light)} />
+                <span aria-hidden className="inline-flex">
+                    <StatusLed status={look.led} blink={look.blink} size={10} />
+                </span>
                 <span
                     className={cn(
                         "hidden text-xs font-semibold tracking-[0.05em] uppercase sm:inline",

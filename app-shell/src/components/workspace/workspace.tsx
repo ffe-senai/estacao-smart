@@ -34,6 +34,7 @@ import { WorkspaceContext, type WorkspaceActions } from "./workspace-context";
 import { ConnectionIndicator } from "./connection-indicator";
 import { SafeStateIndicator, SoundToggle } from "./safe-state-indicator";
 import { OperatorBadge } from "@/components/auth/login-gate";
+import { ThemeToggle } from "@/components/theme";
 import { LayoutControls, ModuleLaunchers } from "./workspace-toolbar";
 
 const components = { [WINDOW_COMPONENT]: WindowContent };
@@ -127,6 +128,7 @@ export function Workspace({ brand, actions }: { brand?: ReactNode; actions?: Rea
                                 <SafeStateIndicator />
                                 <ConnectionIndicator />
                                 <SoundToggle />
+                                <ThemeToggle />
                                 <LayoutControls />
                                 {actions}
                                 <OperatorBadge />
