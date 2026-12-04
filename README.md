@@ -158,25 +158,25 @@ Para testar: no Dev Tools, dispare `command.requested` com `"action": "EMERGENCY
 
 ### Variáveis do App Shell
 
-No deploy, vêm dos environments do GitHub (Teste, Desenvolvimento, Produção) e entram no build pelo `cd.yaml`. Localmente, no `.env` do app-shell.
+No deploy, vêm do GitHub (**Settings → Secrets and variables → Actions**) e entram no build pelo `cd.yaml`. Uma variável no environment (Teste, Desenvolvimento, Produção) vale mais que a do repositório. Localmente, no `.env` do app-shell.
 
 | Variável | Onde no GitHub | Uso |
 |---|---|---|
 | `G2_ENTRY` … `G5_ENTRY`, `POC_ENTRY` | Variables | URL do `remoteEntry` de cada módulo (em Produção, o workflow usa os subdomínios fixos) |
-| `BROKER_URL` | Variables, em cada environment | `wss://smart40-broker.onrender.com?token=unidade1-grupo1`. Vazia: sem broker; o shell responde os comandos simulados sozinho |
-| `SHELL_PIN_SHA256` | Secrets, em cada environment | Hash SHA-256 do PIN do login (`printf '%s' 1234 \| sha256sum`). Vazio: sem login |
+| `BROKER_URL` | Variables, no repositório ou no environment | `wss://smart40-broker.onrender.com?token=unidade1-grupo1`. Vazia: sem broker; o shell responde os comandos simulados sozinho |
+| `SHELL_PIN_SHA256` | Secrets, no repositório ou no environment | Hash SHA-256 do PIN do login (`printf '%s' 1234 \| sha256sum`). Vazio: sem login |
 
 O token do grupo em `BROKER_URL` vai no JavaScript do site e fica visível no navegador; ele só identifica o grupo no broker.
+
+O login por PIN só identifica o operador e evita uso casual: o hash também vai no JavaScript. Para fechar o acesso de verdade, use a proteção de deploy da Vercel.
+
+Para o agente usar o broker do Render, no `.env` do `agente-local`: `BROKER_URL=wss://smart40-broker.onrender.com` (sem o token) e `TOKEN_AGENTE=unidade1-agente`. O plano gratuito do Render dorme depois de 15 min sem conexão: o agente ligado mantém o broker acordado.
 
 ### Tema e ui-kit
 
 O cabeçalho troca entre tema escuro (padrão) e claro; a escolha fica salva no navegador. O tema são as variáveis `--smart-*` de [`theme.css`](app-shell/src/routes/theme.css) (`:root[data-theme="light"]` para o claro), e elas atravessam o Shadow DOM dos módulos.
 
 Componentes industriais prontos (LED, botões, mostrador, chave seletora, tabela) estão no ui-kit do [`@ffe-senai/smart40`](https://github.com/ffe-senai/smart40#ui-kit): em React (`@ffe-senai/smart40/ui-kit`) ou como Web Components (`@ffe-senai/smart40/ui-kit/elements`). O indicador de conexão do cabeçalho já usa o LED do kit.
-
-Para o agente usar o broker do Render, no `.env` do `agente-local`: `BROKER_URL=wss://smart40-broker.onrender.com` (sem o token) e `TOKEN_AGENTE=unidade1-agente`. O plano gratuito do Render dorme depois de 15 min sem conexão: o agente ligado mantém o broker acordado.
-
-Em produção, defina as três na Vercel (**Settings → Environment Variables**), nunca no repositório. O login por PIN só identifica o operador e evita uso casual: o hash vai no bundle. Para fechar o acesso de verdade, use a proteção de deploy da Vercel.
 
 ## Próximos Passos - Integrar Módulo
 
