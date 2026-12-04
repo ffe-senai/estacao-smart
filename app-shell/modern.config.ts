@@ -27,6 +27,8 @@ const g5entry = getEntry(5);
 const pocentry = process.env.POC_ENTRY;
 // URL do broker com o token (ex.: ws://localhost:8080?token=unidade1-grupo1). Vazia: o App Shell não conecta.
 const brokerUrl = process.env.BROKER_URL ?? "";
+// Hash SHA-256 (hex) do PIN do login do shell. Vazio: sem login.
+const shellPinSha256 = process.env.SHELL_PIN_SHA256 ?? "";
 
 export default defineConfig({
   source: {
@@ -37,6 +39,7 @@ export default defineConfig({
       g5entry,
       pocentry,
       brokerUrl,
+      shellPinSha256,
       ModuleRemotes: Remotes
     }
   },

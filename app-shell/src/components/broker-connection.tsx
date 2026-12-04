@@ -1,14 +1,28 @@
 "use client";
 
-import { connectBroker, on, type ConnectionState } from "@ffe-senai/smart40";
+import { connectBroker, createEvent, emit, on, type ConnectionState } from "@ffe-senai/smart40";
 import { useEffect, useSyncExternalStore } from "react";
 
-/** Abre a única conexão da página com o broker. Renderizado uma vez, no layout raiz. */
+/**
+ * Abre a única conexão da página com o broker. Renderizado uma vez, no layout raiz.
+ * Sem BROKER_URL (desenvolvimento com mocks), o próprio shell responde os comandos: SIMULATED para
+ * `simulation: true` e REJECTED para os reais, que não têm para onde ir.
+ */
 export function BrokerConnection() {
     useEffect(() => {
         if (!brokerUrl) {
             console.info("[smart40] BROKER_URL não definida: o App Shell não conecta ao broker");
-            return;
+            return on("command.requested", (event) => {
+                const { commandId, action, simulation } = event.data;
+                emit(
+                    createEvent(
+                        "command.ack",
+                        simulation
+                            ? { commandId, result: "SIMULATED", message: `${action} simulado pelo App Shell (sem broker)` }
+                            : { commandId, result: "REJECTED", message: "Sem broker: só comandos simulados" },
+                    ),
+                );
+            });
         }
         const broker = connectBroker(brokerUrl);
         return () => broker.close();

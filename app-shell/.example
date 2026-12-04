@@ -6,3 +6,7 @@ POC_ENTRY=""
 
 # Broker WebSocket com o token do grupo. Vazio: o App Shell não conecta.
 BROKER_URL="ws://localhost:8080?token=unidade1-grupo1"
+
+# Login do App Shell: hash SHA-256 (hex) do PIN da turma. Vazio: sem login.
+# Gerar: node -e "console.log(require('crypto').createHash('sha256').update('1234').digest('hex'))"
+SHELL_PIN_SHA256=""

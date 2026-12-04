@@ -105,6 +105,67 @@ Abra http://localhost, clique em **Dev Tools** e veja a telemetria das quatro es
 
 O App Shell é o único que conecta ao broker (`BROKER_URL` no `.env` do app-shell). Os módulos só usam `on` e `emit` do [`@ffe-senai/smart40`](https://github.com/ffe-senai/smart40).
 
+## Arquitetura
+
+```mermaid
+flowchart LR
+    subgraph bancada["Bancada (notebook 192.168.150.200)"]
+        clp["4 CLPs Siemens<br/>estoque · processo · montagem · expedição"]
+        agente["agente-local<br/>(SIMULAR=true: CLPs simulados)"]
+        clp <-- "S7 (porta 102)" --> agente
+    end
+
+    broker["smart40-broker<br/>WebSocket · token por conexão<br/>(Render)"]
+    agente <-- "eventos do contrato<br/>?token=unidade1-agente" --> broker
+
+    subgraph navegador["Navegador (Vercel)"]
+        subgraph shell["App Shell"]
+            cliente["connectBroker<br/>validação · Safe State · reconexão"]
+            ui["Cabeçalho: conexão, Safe State, som, operador<br/>Toasts: notificações e alarmes"]
+        end
+        bus(("bus smart40<br/>window CustomEvent"))
+        g2["G2 IHM"]
+        g3["G3 Cobot"]
+        g4["G4 Rastreabilidade"]
+        g5["G5 Expedição"]
+        dev["Dev Tools"]
+        cliente <--> bus
+        ui --- bus
+        bus <--> g2 & g3 & g4 & g5 & dev
+    end
+
+    broker <-- "?token=unidade1-grupo1" --> cliente
+```
+
+| Peça | Onde roda | Papel |
+|---|---|---|
+| `agente-local` | Notebook da bancada | Lê os CLPs a cada 500 ms e publica `machine.telemetry` (uma por estação) e `robot.telemetry`. Recebe `command.requested` e responde `command.ack`; só escreve no CLP com `simulation: false` e `PERMITIR_ESCRITA=true` |
+| [`smart40-broker`](packages/smart40-broker) | Render | Repassa a telemetria do agente aos grupos e os comandos dos grupos ao agente. Autentica cada conexão por token |
+| App Shell | Navegador (Vercel) | Abre a **única** conexão com o broker, valida os eventos, calcula o Safe State e entrega tudo no bus. Carrega os módulos via Module Federation; um módulo que falha mostra o erro na própria janela, sem derrubar o shell |
+| Módulos G2–G5 | Navegador (remotes) | Só usam `on`, `emit`, `getSafeState`/`useSafeState` e `notify` do [`@ffe-senai/smart40`](https://github.com/ffe-senai/smart40) |
+
+### Safe State
+
+Enquanto o App Shell não tem certeza do estado da planta, ele recusa comandos (`command.ack` `REJECTED` com o motivo) e mostra o selo **Safe State** no cabeçalho, com os motivos no tooltip:
+
+- sem conexão com o broker, reconectando, ou token recusado (`4001`/`4002`);
+- telemetria congelada: toast fixo **Dados congelados** enquanto durar;
+- estação em `EMERGENCY`, `SAFETY_FAULT`, `ALARM`, `UNKNOWN` ou `OFFLINE`, com emergência ativa ou intertravamento aberto, ou robô em `FAULT`: toast de alarme por estação, com som.
+
+Com conexão, `STOP`, `EMERGENCY_STOP`, `RESET` e `ROBOT_PAUSE` continuam passando, porque são eles que levam a planta a um estado seguro. O Safe State só sai depois de reconectar, receber telemetria válida e ficar 1 s sem condição insegura. Detalhes no [README do smart40](https://github.com/ffe-senai/smart40#safe-state).
+
+Para testar: no Dev Tools, dispare `command.requested` com `"action": "EMERGENCY_STOP"` e `"simulation": false`. As quatro estações entram em emergência, um `START` volta `REJECTED`, e um `RESET` em cada estação (`"station": "estoque"` etc.) libera.
+
+### Variáveis do App Shell
+
+| Variável | Uso |
+|---|---|
+| `G2_ENTRY` … `G5_ENTRY`, `POC_ENTRY` | URL do `remoteEntry` de cada módulo |
+| `BROKER_URL` | `wss://…?token=unidade1-grupo1`. Vazia: sem broker; o shell responde os comandos simulados sozinho |
+| `SHELL_PIN_SHA256` | Hash SHA-256 do PIN do login. Vazia: sem login |
+
+Em produção, defina as três na Vercel (**Settings → Environment Variables**), nunca no repositório. O login por PIN só identifica o operador e evita uso casual: o hash vai no bundle. Para fechar o acesso de verdade, use a proteção de deploy da Vercel.
+
 ## Próximos Passos - Integrar Módulo
 
 Cada grupo publica seu módulo como um *remote* de [Module Federation](https://module-federation.io). O App Shell carrega o `remoteEntry.js` do grupo e renderiza o módulo na janela dele, com o CSS isolado.

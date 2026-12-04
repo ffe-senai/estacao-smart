@@ -4,6 +4,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { Helmet } from "@modern-js/runtime/head";
 import { Outlet } from '@modern-js/runtime/router';
 import { BrokerConnection } from "@/components/broker-connection";
+import { Notifications } from "@/components/notifications";
+import { LoginGate } from "@/components/auth/login-gate";
 
 
 export const HydrateFallback = () => {
@@ -31,9 +33,13 @@ export default function RootLayout() {
 
       {/* Replaces the old <body> wrapper in your React tree */}
       <div className="min-h-full flex flex-col">
+        {/* Notifications antes do BrokerConnection: precisa escutar antes da primeira conexão. */}
+        <Notifications />
         <BrokerConnection />
-        <Outlet/>
-        <Toaster theme="dark" position="bottom-right" />
+        <LoginGate>
+          <Outlet/>
+        </LoginGate>
+        <Toaster theme="dark" position="bottom-right" visibleToasts={6} />
       </div>
     </>
   );

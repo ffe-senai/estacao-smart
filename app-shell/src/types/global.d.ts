@@ -11,6 +11,7 @@ declare global {
     const pocentry: string;
     /** URL do broker com o token; vazia quando BROKER_URL não está definida. */
     const brokerUrl: string;
+    const shellPinSha256: string;
 }
 
 export { }
