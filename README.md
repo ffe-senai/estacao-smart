@@ -158,11 +158,15 @@ Para testar: no Dev Tools, dispare `command.requested` com `"action": "EMERGENCY
 
 ### Variáveis do App Shell
 
-| Variável | Uso |
-|---|---|
-| `G2_ENTRY` … `G5_ENTRY`, `POC_ENTRY` | URL do `remoteEntry` de cada módulo |
-| `BROKER_URL` | `wss://smart40-broker.onrender.com?token=unidade1-grupo1` (broker no Render, um só para dev e produção). Vazia: sem broker; o shell responde os comandos simulados sozinho |
-| `SHELL_PIN_SHA256` | Hash SHA-256 do PIN do login. Vazia: sem login |
+No deploy, vêm dos environments do GitHub (Teste, Desenvolvimento, Produção) e entram no build pelo `cd.yaml`. Localmente, no `.env` do app-shell.
+
+| Variável | Onde no GitHub | Uso |
+|---|---|---|
+| `G2_ENTRY` … `G5_ENTRY`, `POC_ENTRY` | Variables | URL do `remoteEntry` de cada módulo (em Produção, o workflow usa os subdomínios fixos) |
+| `BROKER_URL` | Variables, em cada environment | `wss://smart40-broker.onrender.com?token=unidade1-grupo1`. Vazia: sem broker; o shell responde os comandos simulados sozinho |
+| `SHELL_PIN_SHA256` | Secrets, em cada environment | Hash SHA-256 do PIN do login (`printf '%s' 1234 \| sha256sum`). Vazio: sem login |
+
+O token do grupo em `BROKER_URL` vai no JavaScript do site e fica visível no navegador; ele só identifica o grupo no broker.
 
 ### Tema e ui-kit
 

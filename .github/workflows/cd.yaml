@@ -88,6 +88,8 @@ jobs:
           G4_ENTRY: ${{ vars.G4_ENTRY }}
           G5_ENTRY: ${{ vars.G5_ENTRY }}
           POC_ENTRY: ${{ vars.POC_ENTRY }}
+          BROKER_URL: ${{ vars.BROKER_URL }}                 # per environment; empty = no broker
+          SHELL_PIN_SHA256: ${{ secrets.SHELL_PIN_SHA256 }}  # empty = no login
         run: |
           if [ "$TARGET" = prod ]; then   # production always loads the groups from their fixed subdomains
             for group in G2 G3 G4 G5 POC; do
