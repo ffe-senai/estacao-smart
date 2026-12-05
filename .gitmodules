@@ -10,3 +10,6 @@
 [submodule "rastreabilidade"]
 	path = rastreabilidade
 	url = https://github.com/ffe-senai/repo-g4.git
+[submodule "expedicao"]
+	path = expedicao
+	url = https://github.com/ffe-senai/expedicao.git
