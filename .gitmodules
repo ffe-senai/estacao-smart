@@ -16,3 +16,6 @@
 [submodule "expedicao"]
 	path = expedicao
 	url = https://github.com/ffe-senai/expedicao.git
+[submodule "cobot-ur"]
+	path = cobot-ur
+	url = https://github.com/ffe-senai/repo-g3.git
