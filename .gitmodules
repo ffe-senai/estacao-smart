@@ -7,3 +7,6 @@
 [submodule "packages/smart40-broker"]
 	path = packages/smart40-broker
 	url = https://github.com/ffe-senai/smart40-broker.git
+[submodule "ihm-siemens"]
+	path = ihm-siemens
+	url = https://github.com/ffe-senai/ihm-siemens.git
