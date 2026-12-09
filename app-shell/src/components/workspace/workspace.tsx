@@ -32,10 +32,10 @@ import { WindowTab } from "./window-tab";
 import { WindowWatermark } from "./window-watermark";
 import { WorkspaceContext, type WorkspaceActions } from "./workspace-context";
 import { ConnectionIndicator } from "./connection-indicator";
-import { SafeStateIndicator, SoundToggle } from "./safe-state-indicator";
+import { SafeStateIndicator } from "./safe-state-indicator";
 import { OperatorBadge } from "@/components/auth/login-gate";
-import { ThemeToggle } from "@/components/theme";
-import { LayoutControls, ModuleLaunchers } from "./workspace-toolbar";
+import { ModuleLaunchers } from "./workspace-toolbar";
+import { SettingsMenu } from "./settings-menu";
 
 const components = { [WINDOW_COMPONENT]: WindowContent };
 const tabComponents = { [WINDOW_COMPONENT]: WindowTab };
@@ -127,9 +127,7 @@ export function Workspace({ brand, actions }: { brand?: ReactNode; actions?: Rea
                             <div className="ms-auto flex shrink-0 items-center gap-2">
                                 <SafeStateIndicator />
                                 <ConnectionIndicator />
-                                <SoundToggle />
-                                <ThemeToggle />
-                                <LayoutControls />
+                                <SettingsMenu />
                                 {actions}
                                 <OperatorBadge />
                             </div>

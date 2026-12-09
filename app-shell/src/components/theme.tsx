@@ -1,9 +1,6 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
-import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 /** Tema do App Shell: escuro (padrão, painel industrial) ou claro. Fica salvo neste navegador. */
 export type ShellTheme = "dark" | "light";
@@ -38,27 +35,5 @@ export function useShellTheme(): ShellTheme {
         },
         () => theme,
         () => "dark",
-    );
-}
-
-export function ThemeToggle() {
-    const current = useShellTheme();
-    const next = current === "dark" ? "light" : "dark";
-    return (
-        <Tooltip>
-            <TooltipTrigger
-                render={
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={current === "dark" ? "Usar tema claro" : "Usar tema escuro"}
-                        onClick={() => setTheme(next)}
-                    />
-                }
-            >
-                {current === "dark" ? <Sun /> : <Moon />}
-            </TooltipTrigger>
-            <TooltipContent>{current === "dark" ? "Tema claro" : "Tema escuro"}</TooltipContent>
-        </Tooltip>
     );
 }
