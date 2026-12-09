@@ -1,10 +1,8 @@
 "use client";
 
 import { useSafeState } from "@ffe-senai/smart40/react";
-import { ShieldAlert, Volume2, VolumeX } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ShieldAlert } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { setMuted, useMuted } from "@/components/notifications";
 
 /**
  * Selo "Safe State" no cabeçalho, visível enquanto os comandos estão bloqueados.
@@ -39,30 +37,6 @@ export function SafeStateIndicator() {
                     </ul>
                 </div>
             </TooltipContent>
-        </Tooltip>
-    );
-}
-
-/** Liga e desliga o som dos alarmes (vale para este navegador). */
-export function SoundToggle() {
-    const muted = useMuted();
-    return (
-        <Tooltip>
-            <TooltipTrigger
-                render={
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Som dos alarmes"
-                        aria-pressed={!muted}
-                        className={muted ? "text-smart-status-warning hover:text-smart-status-warning" : undefined}
-                        onClick={() => setMuted(!muted)}
-                    />
-                }
-            >
-                {muted ? <VolumeX /> : <Volume2 />}
-            </TooltipTrigger>
-            <TooltipContent>{muted ? "Som dos alarmes desligado: clique para ligar" : "Desligar o som dos alarmes"}</TooltipContent>
         </Tooltip>
     );
 }
