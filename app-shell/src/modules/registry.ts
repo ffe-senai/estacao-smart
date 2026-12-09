@@ -25,7 +25,7 @@ export type SmartModule = {
     component?: ComponentType;
 };
 
-/** O monitor do agente, os módulos da estação e o dev-tools do bus SMART 4.0. Cada um abre na sua própria janela. */
+/** Os módulos da estação, o monitor do agente e o dev-tools do bus SMART 4.0. Cada um abre na sua própria janela. */
 export const SMART_MODULES: readonly SmartModule[] = [
     // {
     //     id: "poc",
@@ -36,15 +36,6 @@ export const SMART_MODULES: readonly SmartModule[] = [
     //     accent: "var(--smart-text-digital)",
     //     component: POC,
     // },
-    {
-        id: "agente",
-        group: "AGENTE",
-        title: "Monitor do agente",
-        description: "Monitor do agente local: telemetria, comandos e eventos",
-        icon: Activity,
-        accent: "var(--smart-status-ok)",
-        component: Agente,
-    },
     {
         id: "ihm-siemens",
         group: "G2",
@@ -80,6 +71,15 @@ export const SMART_MODULES: readonly SmartModule[] = [
         icon: Truck,
         accent: "var(--smart-accent-expedicao)",
         component: Expedicao
+    },
+    {
+        id: "agente",
+        group: "AGENTE",
+        title: "Monitor do agente",
+        description: "Monitor do agente local: telemetria, comandos e eventos",
+        icon: Activity,
+        accent: "var(--smart-status-ok)",
+        component: Agente,
     },
     {
         id: "dev-tools",
