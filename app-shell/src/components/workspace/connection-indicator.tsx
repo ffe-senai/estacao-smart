@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useBrokerStatus, type BrokerStatus } from "@/components/broker-connection";
 import { cn } from "@/lib/utils";
-import { useSimulatedAgent } from "@ffe-senai/smart40/react";
 import { StatusLed, type LedStatus } from "@ffe-senai/smart40/ui-kit";
 
 type Look = { label: string; led: LedStatus; blink?: boolean; text: string; help: string };
@@ -44,14 +43,6 @@ const LOOK: Record<BrokerStatus["state"], Look> = {
     },
 };
 
-/** Agente simulado do Dev Tools: azul, para ninguém tomar os dados por dados da bancada. */
-const SIMULATED: Look = {
-    label: "Simulado",
-    led: "info",
-    text: "text-smart-accent-primary",
-    help: "Agente simulado nesta aba (Dev Tools): os dados não vêm da bancada.",
-};
-
 /** Há quanto tempo chegou a última telemetria, atualizado a cada segundo. */
 function useAge(timestamp?: string) {
     const [now, setNow] = useState(() => Date.now());
@@ -68,8 +59,7 @@ function useAge(timestamp?: string) {
 /** Sinaleiro da conexão com o broker, no cabeçalho do App Shell. */
 export function ConnectionIndicator() {
     const { state, lastTelemetryAt } = useBrokerStatus();
-    const simulated = useSimulatedAgent();
-    const look = simulated && state === "CONNECTED" ? SIMULATED : LOOK[state];
+    const look = LOOK[state];
     const age = useAge(state === "CONNECTED" ? undefined : lastTelemetryAt);
 
     return (
