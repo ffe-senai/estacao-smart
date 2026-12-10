@@ -7,3 +7,12 @@
 [submodule "packages/smart40-broker"]
 	path = packages/smart40-broker
 	url = https://github.com/ffe-senai/smart40-broker.git
+[submodule "ihm-siemens"]
+	path = ihm-siemens
+	url = https://github.com/ffe-senai/ihm-siemens.git
+[submodule "rastreabilidade"]
+	path = rastreabilidade
+	url = https://github.com/ffe-senai/repo-g4.git
+[submodule "expedicao"]
+	path = expedicao
+	url = https://github.com/ffe-senai/expedicao.git
