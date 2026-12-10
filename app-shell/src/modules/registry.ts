@@ -1,7 +1,6 @@
 import type { ComponentType } from "react";
-import { Activity, Bot, MonitorCog, ScanQrCode, Truck, Wrench, type LucideIcon } from "lucide-react";
-// import POC from "@/modules/poc";
-import Agente from "@/modules/agente";
+import { Bot, MonitorCog, ScanQrCode, Truck, Wrench, type LucideIcon } from "lucide-react";
+import POC from "@/modules/poc";
 import { IhmSiemens } from "@/modules/ihm-siemens";
 import { CobotUr } from "@/modules/cobot-ur";
 import { RastreabilidadeQrCode } from "@/modules/rastreabilidade-qrcode";
@@ -25,25 +24,16 @@ export type SmartModule = {
     component?: ComponentType;
 };
 
-/** O monitor do agente, os módulos da estação e o dev-tools do bus SMART 4.0. Cada um abre na sua própria janela. */
+/** Os módulos da estação e o dev-tools do bus SMART 4.0. Cada um abre na sua própria janela. */
 export const SMART_MODULES: readonly SmartModule[] = [
-    // {
-    //     id: "poc",
-    //     group: "POC",
-    //     title: "Prova de Conceito",
-    //     description: "POC (Proof of Concept)",
-    //     icon: ScanQrCode,
-    //     accent: "var(--smart-text-digital)",
-    //     component: POC,
-    // },
     {
-        id: "agente",
-        group: "AGENTE",
-        title: "Monitor do agente",
-        description: "Monitor do agente local: telemetria, comandos e eventos",
-        icon: Activity,
-        accent: "var(--smart-status-ok)",
-        component: Agente,
+        id: "poc",
+        group: "POC",
+        title: "Prova de Conceito",
+        description: "POC (Proof of Concept)",
+        icon: ScanQrCode,
+        accent: "var(--smart-text-digital)",
+        component: POC,
     },
     {
         id: "ihm-siemens",

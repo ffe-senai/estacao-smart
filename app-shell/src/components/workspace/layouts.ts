@@ -39,7 +39,7 @@ export function applyLayoutPreset(api: DockviewApi, preset: LayoutPreset) {
     const focused = getModule(api.activePanel?.id ?? "");
     api.clear();
 
-    const [a, b, c, d] = SMART_MODULES.filter(m => m.id != "agente");
+    const [a, b, c, d] = SMART_MODULES.filter(m => m.id != "poc");
     switch (preset) {
         case "grade":
             addWindow(api, a);
