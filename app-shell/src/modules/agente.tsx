@@ -3,6 +3,7 @@
 import {
     EVENT_TYPES,
     STATIONS,
+    isSimulatedAgentRunning,
     on,
     type CommandAckEvent,
     type CommandRequestedEvent,
@@ -13,6 +14,7 @@ import {
     type Smart40Event,
     type StationId,
 } from "@ffe-senai/smart40";
+import { useSimulatedAgent } from "@ffe-senai/smart40/react";
 import { StatusLed, type LedStatus } from "@ffe-senai/smart40/ui-kit";
 import { Pause, Play, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -32,7 +34,7 @@ const FLUSH_MS = 250;
 /** Mesmo limite do detector de dados congelados (6 ciclos de 500 ms). */
 const STALE_MS = 3000;
 
-type Origin = "agente" | "modulo" | "shell" | "mock";
+type Origin = "agente" | "simulado" | "modulo" | "shell" | "mock";
 type Entry = { seq: number; at: number; origin: Origin; event: Smart40Event };
 type CommandRow = { request: CommandRequestedEvent; sentAt: number; ack?: CommandAckEvent; ackAt?: number };
 type Filter = "todos" | "telemetria" | "comandos" | "conexao";
@@ -46,13 +48,15 @@ const STATION_NAME: Record<StationId, string> = {
 
 const ORIGIN_LABEL: Record<Origin, string> = {
     agente: "Agente",
+    simulado: "Agente simulado",
     modulo: "Módulo",
     shell: "App Shell",
-    mock: "Simulado",
+    mock: "Dev Tools",
 };
 
 const ORIGIN_CLASS: Record<Origin, string> = {
     agente: "text-smart-status-ok",
+    simulado: "text-smart-text-digital",
     modulo: "text-smart-accent-primary",
     shell: "text-smart-text-secondary",
     mock: "text-smart-status-warning",
@@ -158,8 +162,10 @@ function useAgentMonitor() {
         const s = store.current;
         const record = (event: Smart40Event) => {
             const at = Date.now();
-            const origin = originOf(event);
-            if (origin === "agente") {
+            const found = originOf(event);
+            // Com o agente simulado ligado, o que vem "do agente" vem dele.
+            const origin: Origin = found === "agente" && isSimulatedAgentRunning() ? "simulado" : found;
+            if (origin === "agente" || origin === "simulado") {
                 s.lastAgentAt = at;
                 s.agentHits.push(at);
             }
@@ -220,6 +226,7 @@ function useAgentMonitor() {
 export default function Agente() {
     const monitor = useAgentMonitor();
     const broker = useBrokerStatus();
+    const simulated = useSimulatedAgent();
     const [filter, setFilter] = useState<Filter>("todos");
     const [selected, setSelected] = useState<number | null>(null);
     const { now } = monitor;
@@ -234,7 +241,7 @@ export default function Agente() {
                 ? ["warning", "Conectando ao broker"]
                 : silent
                   ? ["warning", "Agente sem telemetria"]
-                  : ["ok", "Agente online"];
+                  : ["ok", simulated ? "Agente simulado online" : "Agente online"];
 
     const types = FILTERS.find((f) => f.id === filter)!.types;
     const rows = monitor.log.filter((entry) => types.includes(entry.event.type));
