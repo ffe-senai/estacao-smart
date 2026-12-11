@@ -1,33 +1,68 @@
 "use client";
 
-import { connectBroker, createEvent, emit, on, type ConnectionState } from "@ffe-senai/smart40";
+import {
+    connectBroker,
+    createEvent,
+    emit,
+    isSimulatedAgentRunning,
+    on,
+    onSimulatedAgentChange,
+    type BrokerConnection as Connection,
+    type CommandRequestedEvent,
+    type ConnectionState,
+} from "@ffe-senai/smart40";
 import { useEffect, useSyncExternalStore } from "react";
 
 /**
  * Abre a única conexão da página com o broker. Renderizado uma vez, no layout raiz.
- * Sem BROKER_URL (desenvolvimento com mocks), o próprio shell responde os comandos: SIMULATED para
+ * Com o agente simulado ligado (Dev Tools), a conexão usa ele no lugar do broker.
+ * Sem BROKER_URL e sem o agente simulado, o próprio shell responde os comandos: SIMULATED para
  * `simulation: true` e REJECTED para os reais, que não têm para onde ir.
  */
 export function BrokerConnection() {
     useEffect(() => {
-        if (!brokerUrl) {
-            console.info("[smart40] BROKER_URL não definida: o App Shell não conecta ao broker");
-            return on("command.requested", (event) => {
-                const { commandId, action, simulation } = event.data;
-                emit(
-                    createEvent(
-                        "command.ack",
-                        simulation
-                            ? { commandId, result: "SIMULATED", message: `${action} simulado pelo App Shell (sem broker)` }
-                            : { commandId, result: "REJECTED", message: "Sem broker: só comandos simulados" },
-                    ),
-                );
-            });
+        if (brokerUrlDefined()) {
+            const broker = connectBroker(brokerUrl);
+            return () => broker.close();
         }
-        const broker = connectBroker(brokerUrl);
-        return () => broker.close();
+
+        console.info("[smart40] BROKER_URL não definida: o App Shell só conecta ao agente simulado do Dev Tools");
+        let broker: Connection | null = null;
+        let offOffline: (() => void) | null = null;
+        const sync = (running: boolean) => {
+            if (running) {
+                offOffline?.();
+                offOffline = null;
+                broker ??= connectBroker(null);
+            } else {
+                broker?.close();
+                broker = null;
+                setStatus(OFF);
+                offOffline ??= on("command.requested", answerOffline);
+            }
+        };
+        // Assina antes de abrir a conexão: ao parar o agente, o shell fecha a conexão antes de ela reagir.
+        const offSimulated = onSimulatedAgentChange(sync);
+        sync(isSimulatedAgentRunning());
+        return () => {
+            offSimulated();
+            offOffline?.();
+            broker?.close();
+        };
     }, []);
     return null;
+}
+
+function answerOffline(event: CommandRequestedEvent) {
+    const { commandId, action, simulation } = event.data;
+    emit(
+        createEvent(
+            "command.ack",
+            simulation
+                ? { commandId, result: "SIMULATED", message: `${action} simulado pelo App Shell (sem broker)` }
+                : { commandId, result: "REJECTED", message: "Sem broker: só comandos simulados" },
+        ),
+    );
 }
 
 /** "OFF": o App Shell foi gerado sem BROKER_URL e não tenta conectar. */
@@ -44,10 +79,14 @@ function brokerUrlDefined() {
 // Assina o bus no carregamento do módulo, antes de qualquer componente montar, para não perder
 // o primeiro connection.state emitido pelo connectBroker.
 if (typeof window !== "undefined") {
-    on("connection.state", (event) => {
-        current = { state: event.data.state, lastTelemetryAt: event.data.lastTelemetryAt ?? current.lastTelemetryAt };
-        listeners.forEach((listener) => listener());
-    });
+    on("connection.state", (event) =>
+        setStatus({ state: event.data.state, lastTelemetryAt: event.data.lastTelemetryAt ?? current.lastTelemetryAt }),
+    );
+}
+
+function setStatus(next: BrokerStatus) {
+    current = next;
+    listeners.forEach((listener) => listener());
 }
 
 function subscribe(listener: () => void) {

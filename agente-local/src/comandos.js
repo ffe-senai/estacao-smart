@@ -1,18 +1,13 @@
 // @ts-check
 // Executa (ou simula) os comandos que chegam do broker e monta o command.ack.
-import { STATIONS, createEvent } from "@ffe-senai/smart40";
+import { COMMAND_WRITES, STATIONS, createEvent } from "@ffe-senai/smart40";
 
 /** @typedef {import("@ffe-senai/smart40").StationId} StationId */
 /** @typedef {import("@ffe-senai/smart40").CommandAckEvent} CommandAckEvent */
 /** @typedef {import("./clp.js").CLP} CLP */
 
-/** Ações que o agente sabe executar no CLP: variável e valor escritos. */
-const ESCRITAS = /** @type {const} */ ({
-  START: { tag: "statusOk", valor: true },
-  STOP: { tag: "statusOk", valor: false },
-  RESET: { tag: "emergencia", valor: false },
-  EMERGENCY_STOP: { tag: "emergencia", valor: true },
-});
+/** Ações que o agente sabe executar no CLP (variável e valor escritos): as mesmas do agente simulado. */
+const ESCRITAS = COMMAND_WRITES;
 
 /**
  * @param {string} commandId
@@ -57,7 +52,7 @@ export async function tratarComando(msg, { unidade, clps, permitirEscrita }) {
 
   const falhas = [];
   for (const nome of destinos) {
-    const ok = (await clps[nome]?.escrever(escrita.tag, escrita.valor)) ?? false;
+    const ok = (await clps[nome]?.escrever(escrita.variable, escrita.value)) ?? false;
     if (!ok) falhas.push(nome);
   }
   console.log(`[comando] ${action} em ${alvo} por ${msg.origem} -> ${falhas.length ? "falhou em " + falhas.join(", ") : "ok"}`);
